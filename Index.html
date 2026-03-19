@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Panel de Pedidos | PET JACK</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #0b0f14;
+      --card: #121821;
+      --card-2: #18212c;
+      --line: rgba(255,255,255,.08);
+      --text: #f5f7fb;
+      --muted: #aab6c5;
+      --brand: #ffb800;
+      --brand-2: #ff8a00;
+      --ok: #19c37d;
+      --warn: #ffb84d;
+      --danger: #ff5c5c;
+      --blue: #3a8cff;
+    }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #091018 0%, #101722 100%);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(90deg, #0d141d 0%, #1a2430 100%);
+      border-bottom: 1px solid var(--line);
+      padding: 22px 18px;
+      text-align: center;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,184,0,.12);
+      color: #ffd367;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .4px;
+      margin-bottom: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: .4px;
+    }
+    header p {
+      margin: 8px auto 0;
+      color: var(--muted);
+      max-width: 760px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 22px auto 40px;
+      padding: 0 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.03) 0%, rgba(255,255,255,.015) 100%), var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 14px 32px rgba(0,0,0,.24);
+      margin-bottom: 18px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .subtext, .helper {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: linear-gradient(180deg, rgba(255,184,0,.07) 0%, rgba(255,255,255,.02) 100%), var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .kpi span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .kpi strong {
+      font-size: 22px;
+      color: #fff;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #dfe7f1;
+    }
+    input, select, textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #0e151e;
+      color: var(--text);
+      padding: 11px 12px;
+      outline: none;
+      font-size: 14px;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 88px;
+    }
+    input::placeholder, textarea::placeholder { color: #7f91a8; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--brand) 0%, var(--brand-2) 100%);
+      color: #1b1200;
+    }
+    .btn-secondary {
+      background: #202c3a;
+      color: #edf3fb;
+      border: 1px solid var(--line);
+    }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--ok); color: #06130d; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar input, .toolbar select {
+      min-width: 180px;
+    }
+    .table-wrap {
+      overflow: auto;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 980px;
+      background: rgba(0,0,0,.1);
+    }
+    th, td {
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #0f1620;
+      color: #ffd367;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-size: 12px;
+      letter-spacing: .3px;
+      text-transform: uppercase;
+    }
+    td small { color: var(--muted); display: block; margin-top: 4px; }
+    .status-pill, .pay-pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-nuevo { background: rgba(58,140,255,.14); color: #8ebdff; }
+    .st-preparacion { background: rgba(255,184,77,.14); color: #ffd084; }
+    .st-ruta { background: rgba(173,127,255,.14); color: #cdb2ff; }
+    .st-entregado { background: rgba(25,195,125,.16); color: #85efbc; }
+    .st-cancelado { background: rgba(255,92,92,.16); color: #ff9a9a; }
+    .pay-pagado { background: rgba(25,195,125,.16); color: #85efbc; }
+    .pay-pendiente { background: rgba(255,184,77,.14); color: #ffd084; }
+    .inline-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .inline-actions button {
+      padding: 7px 10px;
+      font-size: 11px;
+    }
+    .summary-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .summary-card {
+      border: 1px solid var(--line);
+      background: #0f1620;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .summary-card span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .summary-card strong {
+      font-size: 20px;
+    }
+    .ticket-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,.6);
+      padding: 14px;
+      z-index: 9999;
+    }
+    .ticket {
+      width: 100%;
+      max-width: 430px;
+      border-radius: 18px;
+      background: #fff;
+      color: #151515;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0,0,0,.35);
+    }
+    .ticket h3 {
+      margin: 0;
+      font-size: 22px;
+      text-align: center;
+    }
+    .ticket .ticket-sub {
+      text-align: center;
+      color: #a56a00;
+      font-weight: 700;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .ticket-body {
+      margin: 14px 0;
+      padding: 12px 0;
+      border-top: 1px dashed #d9d9d9;
+      border-bottom: 1px dashed #d9d9d9;
+    }
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 7px 0;
+      font-size: 14px;
+    }
+    .ticket-row span:first-child { font-weight: 700; }
+    .ticket-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ticket-actions button {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 12px;
+    }
+    .muted-line { color: var(--muted); font-size: 12px; }
+    .empty-state {
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255,255,255,.015);
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #ticketPrint, #ticketPrint * { visibility: visible !important; }
+      #ticketPrint { position: absolute; left: 0; top: 0; width: 100%; }
+    }
+    @media (max-width: 1080px) {
+      .grid { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .summary-box { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .form-grid, .kpis { grid-template-columns: 1fr; }
+      header h1 { font-size: 22px; }
+      .toolbar input, .toolbar select { min-width: unset; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-badge">🐶 PET JACK · PANEL COMERCIAL</div>
+    <h1>Gestión de pedidos de comida para perro</h1>
+    <p>Registra pedidos, controla estado de pago y despacho, genera tickets para WhatsApp y exporta tu base de ventas en CSV para abrirla en Excel.</p>
+  </header>
+
+  <div class="container">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Nuevo pedido</h2>
+          <div class="subtext">Pensado para PET JACK: alimento, despacho, regalo y seguimiento rápido del pedido.</div>
+
+          <div class="form-grid" style="margin-top:14px;">
+            <div class="field">
+              <label for="orderDate">Fecha</label>
+              <input type="date" id="orderDate" />
+            </div>
+            <div class="field">
+              <label for="deliveryTime">Horario estimado</label>
+              <input type="time" id="deliveryTime" value="15:00" />
+            </div>
+            <div class="field">
+              <label for="customerName">Nombre cliente</label>
+              <input type="text" id="customerName" placeholder="Ej: María González" />
+            </div>
+            <div class="field">
+              <label for="customerPhone">Teléfono</label>
+              <input type="text" id="customerPhone" placeholder="+56 9 ..." />
+            </div>
+            <div class="field">
+              <label for="product">Producto</label>
+              <select id="product">
+                <option value="Fit Formula Adulto 20 kg">Fit Formula Adulto 20 kg</option>
+                <option value="Nómade Adulto 20 kg">Nómade Adulto 20 kg</option>
+                <option value="Bravery Adulto 12 kg">Bravery Adulto 12 kg</option>
+                <option value="Brit Care Adulto 12 kg">Brit Care Adulto 12 kg</option>
+                <option value="Otro producto PET JACK">Otro producto PET JACK</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quantity">Cantidad</label>
+              <input type="number" id="quantity" min="1" value="1" />
+            </div>
+            <div class="field">
+              <label for="unitPrice">Precio unitario</label>
+              <input type="number" id="unitPrice" min="0" step="100" value="35000" />
+            </div>
+            <div class="field">
+              <label for="gift">Regalo / adicional</label>
+              <input type="text" id="gift" placeholder="Ej: Snack gratis" value="Snack gratis" />
+            </div>
+            <div class="field">
+              <label for="deliveryType">Tipo despacho</label>
+              <select id="deliveryType">
+                <option value="Despacho gratis">Despacho gratis</option>
+                <option value="Mismo día">Mismo día</option>
+                <option value="Retiro">Retiro</option>
+                <option value="Despacho pagado">Despacho pagado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="paymentMethod">Método de pago</label>
+              <select id="paymentMethod">
+                <option value="Transferencia">Transferencia</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Mercado Pago">Mercado Pago</option>
+                <option value="Por confirmar">Por confirmar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="paymentStatus">Estado de pago</label>
+              <select id="paymentStatus">
+                <option value="Pendiente">Pendiente</option>
+                <option value="Pagado">Pagado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="orderStatus">Estado del pedido</label>
+              <select id="orderStatus">
+                <option value="Nuevo">Nuevo</option>
+                <option value="En preparación">En preparación</option>
+                <option value="En ruta">En ruta</option>
+                <option value="Entregado">Entregado</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="address">Dirección / comuna</label>
+              <input type="text" id="address" placeholder="Ej: San Bernardo, El Bosque, Peñaflor..." />
+            </div>
+            <div class="field full">
+              <label for="notes">Notas internas</label>
+              <textarea id="notes" placeholder="Observaciones del pedido, referencia, instrucciones de entrega, etc."></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" type="button" onclick="saveOrder()">Guardar pedido</button>
+            <button class="btn-secondary" type="button" onclick="resetForm()">Limpiar formulario</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Resumen comercial</h2>
+          <div class="helper">Se calcula automáticamente según los pedidos visibles en la fecha seleccionada.</div>
+          <div class="summary-box" id="summaryBox"></div>
+          <div class="actions">
+            <button class="btn-secondary" type="button" onclick="exportOrders('day')">Exportar día</button>
+            <button class="btn-secondary" type="button" onclick="exportOrders('month')">Exportar mes</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2 style="margin-bottom:4px;">Listado de pedidos</h2>
+              <div class="helper">Control diario de ventas y despachos de PET JACK.</div>
+            </div>
+            <div class="filters">
+              <input type="date" id="filterDate" />
+              <select id="filterStatus" onchange="renderOrders()">
+                <option value="Todos">Todos los estados</option>
+                <option value="Nuevo">Nuevo</option>
+                <option value="En preparación">En preparación</option>
+                <option value="En ruta">En ruta</option>
+                <option value="Entregado">Entregado</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="ordersContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticket-overlay" id="ticketOverlay">
+    <div class="ticket" id="ticketPrint">
+      <h3>PET JACK</h3>
+      <div class="ticket-sub">Comprobante de pedido</div>
+      <div class="ticket-body" id="ticketBody"></div>
+      <div class="muted-line">Gracias por preferir PET JACK 🐶</div>
+      <div class="ticket-actions" style="margin-top:12px;">
+        <button class="btn-blue" type="button" onclick="copyTicket()">Copiar WhatsApp</button>
+        <button class="btn-green" type="button" onclick="printTicket()">Imprimir / PDF</button>
+        <button class="btn-secondary" type="button" onclick="closeTicket()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'petjack_orders_v1';
+    let editingId = null;
+    let currentTicketText = '';
+
+    const orderDate = document.getElementById('orderDate');
+    const filterDate = document.getElementById('filterDate');
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    (function init() {
+      orderDate.value = todayISO();
+      filterDate.value = todayISO();
+      renderAll();
+      filterDate.addEventListener('change', renderAll);
+    })();
+
+    function loadOrders() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveOrders(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function formatMoney(value) {
+      return `$${Number(value || 0).toLocaleString('es-CL')}`;
+    }
+
+    function getFormData() {
+      const quantity = Number(document.getElementById('quantity').value || 1);
+      const unitPrice = Number(document.getElementById('unitPrice').value || 0);
+      return {
+        id: editingId || `PJ-${Date.now()}`,
+        date: document.getElementById('orderDate').value,
+        deliveryTime: document.getElementById('deliveryTime').value || '',
+        customerName: document.getElementById('customerName').value.trim(),
+        customerPhone: document.getElementById('customerPhone').value.trim(),
+        product: document.getElementById('product').value,
+        quantity,
+        unitPrice,
+        total: quantity * unitPrice,
+        gift: document.getElementById('gift').value.trim(),
+        deliveryType: document.getElementById('deliveryType').value,
+        paymentMethod: document.getElementById('paymentMethod').value,
+        paymentStatus: document.getElementById('paymentStatus').value,
+        orderStatus: document.getElementById('orderStatus').value,
+        address: document.getElementById('address').value.trim(),
+        notes: document.getElementById('notes').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function validateOrder(order) {
+      if (!order.date) return 'Debes seleccionar una fecha.';
+      if (!order.customerName) return 'Debes ingresar el nombre del cliente.';
+      if (!order.product) return 'Debes seleccionar un producto.';
+      if (!order.quantity || order.quantity < 1) return 'La cantidad debe ser mayor a 0.';
+      if (order.unitPrice < 0) return 'El precio no puede ser negativo.';
+      return '';
+    }
+
+    function saveOrder() {
+      const order = getFormData();
+      const error = validateOrder(order);
+      if (error) {
+        alert(error);
+        return;
+      }
+
+      const orders = loadOrders();
+      const index = orders.findIndex(o => o.id === order.id);
+      if (index >= 0) orders[index] = order;
+      else orders.unshift(order);
+      saveOrders(orders);
+
+      editingId = null;
+      resetForm(false);
+      filterDate.value = order.date;
+      renderAll();
+      alert('Pedido guardado correctamente.');
+    }
+    window.saveOrder = saveOrder;
+
+    function resetForm(keepDate = true) {
+      const currentDate = keepDate ? document.getElementById('orderDate').value : todayISO();
+      document.getElementById('customerName').value = '';
+      document.getElementById('customerPhone').value = '';
+      document.getElementById('product').value = 'Fit Formula Adulto 20 kg';
+      document.getElementById('quantity').value = 1;
+      document.getElementById('unitPrice').value = 35000;
+      document.getElementById('gift').value = 'Snack gratis';
+      document.getElementById('deliveryType').value = 'Despacho gratis';
+      document.getElementById('paymentMethod').value = 'Transferencia';
+      document.getElementById('paymentStatus').value = 'Pendiente';
+      document.getElementById('orderStatus').value = 'Nuevo';
+      document.getElementById('address').value = '';
+      document.getElementById('notes').value = '';
+      document.getElementById('deliveryTime').value = '15:00';
+      document.getElementById('orderDate').value = currentDate;
+      editingId = null;
+    }
+    window.resetForm = resetForm;
+
+    function renderAll() {
+      renderOrders();
+      renderSummary();
+      renderKpis();
+    }
+
+    function filteredOrders() {
+      const date = filterDate.value;
+      const status = document.getElementById('filterStatus').value;
+      return loadOrders().filter(order => {
+        const okDate = !date || order.date === date;
+        const okStatus = status === 'Todos' || order.orderStatus === status;
+        return okDate && okStatus;
+      });
+    }
+
+    function statusClass(status) {
+      if (status === 'Nuevo') return 'st-nuevo';
+      if (status === 'En preparación') return 'st-preparacion';
+      if (status === 'En ruta') return 'st-ruta';
+      if (status === 'Entregado') return 'st-entregado';
+      return 'st-cancelado';
+    }
+
+    function paymentClass(status) {
+      return status === 'Pagado' ? 'pay-pagado' : 'pay-pendiente';
+    }
+
+    function renderOrders() {
+      const orders = filteredOrders();
+      const container = document.getElementById('ordersContainer');
+
+      if (!orders.length) {
+        container.innerHTML = `<div class="empty-state">No hay pedidos para los filtros seleccionados.</div>`;
+        return;
+      }
+
+      let html = `<div class="table-wrap"><table><thead><tr>
+        <th>Pedido</th>
+        <th>Cliente</th>
+        <th>Producto</th>
+        <th>Despacho</th>
+        <th>Pago</th>
+        <th>Total</th>
+        <th>Acciones</th>
+      </tr></thead><tbody>`;
+
+      orders.forEach(order => {
+        html += `<tr>
+          <td>
+            <strong>${order.id}</strong>
+            <small>${order.date}${order.deliveryTime ? ` · ${order.deliveryTime}` : ''}</small>
+            <span class="status-pill ${statusClass(order.orderStatus)}">${order.orderStatus}</span>
+          </td>
+          <td>
+            <strong>${escapeHtml(order.customerName)}</strong>
+            <small>${escapeHtml(order.customerPhone || 'Sin teléfono')}</small>
+            <small>${escapeHtml(order.address || 'Sin dirección')}</small>
+          </td>
+          <td>
+            <strong>${escapeHtml(order.product)}</strong>
+            <small>Cantidad: ${order.quantity}</small>
+            <small>Regalo: ${escapeHtml(order.gift || 'Sin regalo')}</small>
+          </td>
+          <td>
+            <strong>${escapeHtml(order.deliveryType)}</strong>
+            <small>${escapeHtml(order.notes || 'Sin notas')}</small>
+          </td>
+          <td>
+            <span class="pay-pill ${paymentClass(order.paymentStatus)}">${order.paymentStatus}</span>
+            <small>${escapeHtml(order.paymentMethod)}</small>
+          </td>
+          <td>
+            <strong>${formatMoney(order.total)}</strong>
+            <small>Unitario: ${formatMoney(order.unitPrice)}</small>
+          </td>
+          <td>
+            <div class="inline-actions">
+              <button class="btn-secondary" type="button" onclick="editOrder('${order.id}')">Editar</button>
+              <button class="btn-blue" type="button" onclick="openTicket('${order.id}')">Ticket</button>
+              <button class="btn-danger" type="button" onclick="deleteOrder('${order.id}')">Borrar</button>
+            </div>
+          </td>
+        </tr>`;
+      });
+
+      html += `</tbody></table></div>`;
+      container.innerHTML = html;
+    }
+    window.renderOrders = renderOrders;
+
+    function renderSummary() {
+      const orders = filteredOrders();
+      const totalSales = orders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+      const totalPaid = orders.filter(o => o.paymentStatus === 'Pagado').reduce((acc, o) => acc + Number(o.total || 0), 0);
+      const totalPending = orders.filter(o => o.paymentStatus !== 'Pagado').reduce((acc, o) => acc + Number(o.total || 0), 0);
+      const delivered = orders.filter(o => o.orderStatus === 'Entregado').length;
+      const box = document.getElementById('summaryBox');
+      box.innerHTML = `
+        <div class="summary-card"><span>Ventas visibles</span><strong>${formatMoney(totalSales)}</strong></div>
+        <div class="summary-card"><span>Cobrado</span><strong>${formatMoney(totalPaid)}</strong></div>
+        <div class="summary-card"><span>Pendiente</span><strong>${formatMoney(totalPending)}</strong></div>
+        <div class="summary-card"><span>Pedidos</span><strong>${orders.length}</strong></div>
+        <div class="summary-card"><span>Entregados</span><strong>${delivered}</strong></div>
+        <div class="summary-card"><span>Ticket promedio</span><strong>${orders.length ? formatMoney(Math.round(totalSales / orders.length)) : formatMoney(0)}</strong></div>
+      `;
+    }
+
+    function renderKpis() {
+      const all = loadOrders();
+      const today = filterDate.value || todayISO();
+      const todayOrders = all.filter(o => o.date === today);
+      const todaySales = todayOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+      const routeOrders = todayOrders.filter(o => o.orderStatus === 'En ruta').length;
+      const pendingPayment = todayOrders.filter(o => o.paymentStatus !== 'Pagado').length;
+      const delivered = todayOrders.filter(o => o.orderStatus === 'Entregado').length;
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi"><span>Ventas del día</span><strong>${formatMoney(todaySales)}</strong></div>
+        <div class="kpi"><span>Pedidos hoy</span><strong>${todayOrders.length}</strong></div>
+        <div class="kpi"><span>En ruta</span><strong>${routeOrders}</strong></div>
+        <div class="kpi"><span>Cobros pendientes</span><strong>${pendingPayment}</strong></div>
+      `;
+    }
+
+    function editOrder(id) {
+      const order = loadOrders().find(o => o.id === id);
+      if (!order) return;
+      editingId = order.id;
+      document.getElementById('orderDate').value = order.date;
+      document.getElementById('deliveryTime').value = order.deliveryTime || '';
+      document.getElementById('customerName').value = order.customerName || '';
+      document.getElementById('customerPhone').value = order.customerPhone || '';
+      document.getElementById('product').value = order.product || 'Fit Formula Adulto 20 kg';
+      document.getElementById('quantity').value = order.quantity || 1;
+      document.getElementById('unitPrice').value = order.unitPrice || 0;
+      document.getElementById('gift').value = order.gift || '';
+      document.getElementById('deliveryType').value = order.deliveryType || 'Despacho gratis';
+      document.getElementById('paymentMethod').value = order.paymentMethod || 'Transferencia';
+      document.getElementById('paymentStatus').value = order.paymentStatus || 'Pendiente';
+      document.getElementById('orderStatus').value = order.orderStatus || 'Nuevo';
+      document.getElementById('address').value = order.address || '';
+      document.getElementById('notes').value = order.notes || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.editOrder = editOrder;
+
+    function deleteOrder(id) {
+      const orders = loadOrders();
+      const order = orders.find(o => o.id === id);
+      if (!order) return;
+      const ok = confirm(`¿Borrar el pedido ${order.id} de ${order.customerName}?`);
+      if (!ok) return;
+      saveOrders(orders.filter(o => o.id !== id));
+      renderAll();
+    }
+    window.deleteOrder = deleteOrder;
+
+    function openTicket(id) {
+      const order = loadOrders().find(o => o.id === id);
+      if (!order) return;
+      document.getElementById('ticketBody').innerHTML = `
+        <div class="ticket-row"><span>Pedido</span><span>${order.id}</span></div>
+        <div class="ticket-row"><span>Fecha</span><span>${order.date}</span></div>
+        <div class="ticket-row"><span>Cliente</span><span>${escapeHtml(order.customerName)}</span></div>
+        <div class="ticket-row"><span>Teléfono</span><span>${escapeHtml(order.customerPhone || 'No registrado')}</span></div>
+        <div class="ticket-row"><span>Producto</span><span>${escapeHtml(order.product)}</span></div>
+        <div class="ticket-row"><span>Cantidad</span><span>${order.quantity}</span></div>
+        <div class="ticket-row"><span>Despacho</span><span>${escapeHtml(order.deliveryType)}</span></div>
+        <div class="ticket-row"><span>Dirección</span><span>${escapeHtml(order.address || 'Por confirmar')}</span></div>
+        <div class="ticket-row"><span>Pago</span><span>${escapeHtml(order.paymentStatus)} · ${escapeHtml(order.paymentMethod)}</span></div>
+        <div class="ticket-row"><span>Total</span><span>${formatMoney(order.total)}</span></div>
+      `;
+      currentTicketText = `🐶 *Pedido PET JACK*\n\n` +
+        `🧾 Pedido: ${order.id}\n` +
+        `📅 Fecha: ${order.date}${order.deliveryTime ? ` · ${order.deliveryTime}` : ''}\n` +
+        `👤 Cliente: ${order.customerName}\n` +
+        `📞 Teléfono: ${order.customerPhone || 'No registrado'}\n` +
+        `🍖 Producto: ${order.product}\n` +
+        `📦 Cantidad: ${order.quantity}\n` +
+        `🚚 Entrega: ${order.deliveryType}\n` +
+        `📍 Dirección: ${order.address || 'Por confirmar'}\n` +
+        `💳 Pago: ${order.paymentStatus} · ${order.paymentMethod}\n` +
+        `💰 Total: ${formatMoney(order.total)}\n\n` +
+        `Gracias por preferir PET JACK 🐾`;
+      document.getElementById('ticketOverlay').style.display = 'flex';
+    }
+    window.openTicket = openTicket;
+
+    function closeTicket() {
+      document.getElementById('ticketOverlay').style.display = 'none';
+    }
+    window.closeTicket = closeTicket;
+
+    function copyTicket() {
+      if (!currentTicketText) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentTicketText).then(() => {
+          alert('Ticket copiado para WhatsApp.');
+        }).catch(() => fallbackCopy(currentTicketText));
+      } else {
+        fallbackCopy(currentTicketText);
+      }
+    }
+    window.copyTicket = copyTicket;
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        alert('Ticket copiado para WhatsApp.');
+      } catch (e) {
+        alert('No se pudo copiar automáticamente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function printTicket() {
+      window.print();
+    }
+    window.printTicket = printTicket;
+
+    function exportOrders(range) {
+      const orders = loadOrders();
+      const selected = filterDate.value || todayISO();
+      let filtered = [];
+
+      if (range === 'day') {
+        filtered = orders.filter(o => o.date === selected);
+      } else if (range === 'month') {
+        const prefix = selected.slice(0, 7);
+        filtered = orders.filter(o => (o.date || '').startsWith(prefix));
+      }
+
+      if (!filtered.length) {
+        alert('No hay pedidos para exportar en ese rango.');
+        return;
+      }
+
+      let csv = 'ID;Fecha;Hora;Cliente;Telefono;Producto;Cantidad;Precio Unitario;Total;Regalo;Despacho;Metodo Pago;Estado Pago;Estado Pedido;Direccion;Notas\n';
+      filtered.forEach(o => {
+        csv += [
+          o.id,
+          o.date,
+          o.deliveryTime || '',
+          safeCsv(o.customerName),
+          safeCsv(o.customerPhone || ''),
+          safeCsv(o.product),
+          o.quantity,
+          o.unitPrice,
+          o.total,
+          safeCsv(o.gift || ''),
+          safeCsv(o.deliveryType || ''),
+          safeCsv(o.paymentMethod || ''),
+          safeCsv(o.paymentStatus || ''),
+          safeCsv(o.orderStatus || ''),
+          safeCsv(o.address || ''),
+          safeCsv(o.notes || '')
+        ].join(';') + '\n';
+      });
+
+      const total = filtered.reduce((acc, o) => acc + Number(o.total || 0), 0);
+      csv += `TOTAL;;;;;;;;${total};;;;;;;\n`;
+      downloadFile(`PETJACK_pedidos_${range}_${selected}.csv`, csv);
+    }
+    window.exportOrders = exportOrders;
+
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function safeCsv(value) {
+      return String(value || '').replace(/;/g, ',').replace(/\n/g, ' ');
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
